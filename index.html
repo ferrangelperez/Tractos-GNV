@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Unidades a gas natural · NATGAS</title>
+  <meta name="description" content="Una iniciativa de NATGAS: reunimos la información técnica de las unidades de gran consumo que ya operan con gas natural en México. Ficha descargable de cada tractocamión y calculadora de costo por kilómetro frente a tu diésel." />
+  <meta name="theme-color" content="#FFFFFF" />
+  <link rel="icon" href="img/logo-natgas.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<a class="skip" href="#unidades">Saltar a las unidades</a>
+
+<!-- Iconos de interfaz. Las unidades se representan solo con fotografía. -->
+<svg style="display:none" aria-hidden="true">
+  <symbol id="i-descarga" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3v12M7 11l5 5 5-5M4 20h16"/>
+  </symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>
+  </symbol>
+  <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M8 5.5v13a1 1 0 0 0 1.5.87l11-6.5a1 1 0 0 0 0-1.74l-11-6.5A1 1 0 0 0 8 5.5Z"/>
+  </symbol>
+  <symbol id="i-cerrar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <path d="M18 6 6 18M6 6l12 12"/>
+  </symbol>
+  <symbol id="i-externo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>
+  </symbol>
+</svg>
+
+<!-- Video de la unidad. El iframe se inyecta al abrir y se borra al cerrar:
+     la página no llama a YouTube mientras nadie lo pida. -->
+<dialog class="dlg-video" id="dlg-video" aria-labelledby="dlg-video-titulo">
+  <div class="dlg-video-cab">
+    <h2 id="dlg-video-titulo"></h2>
+    <button class="dlg-video-cerrar" id="dlg-video-cerrar" type="button" aria-label="Cerrar el video">
+      <svg aria-hidden="true"><use href="#i-cerrar"/></svg>
+    </button>
+  </div>
+  <div class="dlg-video-marco" id="dlg-video-marco"></div>
+</dialog>
+
+<!-- Versión en negativo del logotipo sobre la banda azul: es el uso que el brand
+     book llama "alto contraste con NATGAS completamente blanco". Archivo oficial,
+     sin recrear ni recolorear. -->
+<header class="cabecera">
+  <div class="wrap cabecera-in">
+    <a class="marca" href="#inicio" aria-label="NATGAS, inicio">
+      <img src="img/logo-natgas-blanco.png" alt="NATGAS" width="480" height="136" />
+    </a>
+    <nav class="nav" aria-label="Secciones">
+      <a href="#unidades">Unidades</a>
+      <a href="#calculadora">Costo por km</a>
+    </nav>
+  </div>
+</header>
+
+<main id="inicio">
+
+  <!-- ========================= Portada ========================= -->
+  <section class="portada">
+    <div class="wrap">
+      <p class="kicker">Una iniciativa de NATGAS</p>
+      <h1>Las unidades que ya corren con gas natural, en un solo lugar</h1>
+      <p class="entradilla">
+        Movemos gas natural vehicular en México, y la información técnica de las unidades
+        que lo usan está repartida entre fichas, folletos y vendedores. La reunimos aquí
+        para que evalúes tu flota con datos.
+      </p>
+      <p class="conteo" id="conteo"></p>
+    </div>
+  </section>
+
+  <!-- ========================= Unidades ========================= -->
+  <section class="wrap seccion" id="unidades">
+    <div class="rejilla" id="rejilla"></div>
+    <p class="proximas">
+      Seguimos sumando unidades de quinta rueda. Cada una entra cuando confirmamos su ficha
+      técnica con el fabricante: preferimos tardar a publicar un dato que no sostengamos.
+    </p>
+  </section>
+
+  <!-- ========================= Calculadora ========================= -->
+  <section class="seccion seccion--gris" id="calculadora">
+    <div class="wrap">
+      <div class="seccion-cab">
+        <h2>Qué te cuesta el kilómetro</h2>
+        <p>
+          Te la dejamos cargada con rendimientos <b>medidos en carretera</b>, no de
+          laboratorio. Los precios y tu operación, ponlos tú.
+        </p>
+      </div>
+
+      <div class="calc">
+        <form class="calc-entradas" id="calc" autocomplete="off">
+          <fieldset class="grupo">
+            <legend>Tu diésel</legend>
+            <div class="campo">
+              <label for="precioDiesel">Precio</label>
+              <div class="campo-input">
+                <span class="prefijo">$</span>
+                <input type="number" id="precioDiesel" min="1" max="99" step="0.01" inputmode="decimal" />
+                <span class="sufijo">MXN/L</span>
+              </div>
+            </div>
+            <div class="campo">
+              <label for="rendDiesel">Rendimiento</label>
+              <div class="campo-input">
+                <input type="number" id="rendDiesel" min="0.5" max="10" step="0.01" inputmode="decimal" />
+                <span class="sufijo">km/L</span>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="grupo">
+            <legend>La unidad a gas</legend>
+            <div class="campo">
+              <label for="precioGas">Precio del gas</label>
+              <div class="campo-input">
+                <span class="prefijo">$</span>
+                <input type="number" id="precioGas" min="1" max="99" step="0.01" inputmode="decimal" />
+                <span class="sufijo">MXN/L eq</span>
+              </div>
+              <p class="ayuda">Con nuestra alianza baja a $9.90.</p>
+            </div>
+            <div class="campo">
+              <label for="rendGas">Rendimiento</label>
+              <div class="campo-input">
+                <input type="number" id="rendGas" min="0.5" max="10" step="0.01" inputmode="decimal" />
+                <span class="sufijo">km/L</span>
+              </div>
+              <p class="ayuda">1.61 km/L medidos en ruta real.</p>
+            </div>
+          </fieldset>
+
+          <fieldset class="grupo">
+            <legend>Tu operación</legend>
+            <div class="campo">
+              <label for="kmMes">Kilómetros al mes</label>
+              <div class="campo-input">
+                <input type="number" id="kmMes" min="500" max="60000" step="500" inputmode="numeric" />
+                <span class="sufijo">km</span>
+              </div>
+            </div>
+            <div class="campo">
+              <!-- id "flota", no "unidades": la sección del catálogo ya usa ese
+                   id y un duplicado rompe el <label for> y el enlace del menú. -->
+              <label for="flota">Unidades</label>
+              <div class="campo-input">
+                <input type="number" id="flota" min="1" max="500" step="1" inputmode="numeric" />
+                <span class="sufijo">tractos</span>
+              </div>
+            </div>
+          </fieldset>
+
+          <button class="btn btn-sec" type="button" id="calc-reset">Volver a los datos del estudio</button>
+        </form>
+
+        <div class="calc-salida" id="salida" role="status" aria-live="polite"></div>
+      </div>
+
+      <p class="fuente" id="fuente"></p>
+    </div>
+  </section>
+
+  <!-- ========================= Cierre ========================= -->
+  <section class="cta">
+    <div class="wrap cta-in">
+      <div>
+        <h2>¿Hablamos de tu flota?</h2>
+        <p>
+          Hasta aquí llega la ficha técnica. Si quieres ver qué significa el gas natural en
+          tu operación —estaciones, precio, conversión— sigamos en NATGAS Empresas.
+        </p>
+      </div>
+      <a class="btn btn-cta" href="https://www.natgas.com.mx/empresas" target="_blank" rel="noopener">
+        Ir a NATGAS Empresas
+        <svg aria-hidden="true"><use href="#i-externo"/></svg>
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="pie">
+  <div class="wrap pie-in">
+    <img class="pie-logo" src="img/logo-natgas-blanco.png" alt="NATGAS" width="480" height="136" loading="lazy" />
+    <div>
+      <p class="pie-nota">
+        Iniciativa de NATGAS para acercar información técnica a las empresas de transporte.
+        Aquí no vendemos unidades, no publicamos precios de unidad y no guardamos tus datos:
+        los números que escribes en la calculadora se quedan en tu navegador.
+      </p>
+      <p class="pie-legal">
+        Fichas técnicas propiedad de cada fabricante · Precio del gas natural: alianza NATGAS
+        según FAW México.
+      </p>
+    </div>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

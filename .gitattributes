@@ -1,0 +1,4 @@
+# Los PDF y las imágenes son binarios: sin conversión de fin de línea ni diffs de texto.
+*.pdf binary
+*.jpg binary
+*.png binary
